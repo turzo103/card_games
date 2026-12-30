@@ -1,0 +1,1202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Italian Card Game — Obsidian Royal Edition</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-deep: #05070a;
+    --bg-mid: #0a1114;
+    --felt-1: #0c1f1a;
+    --felt-2: #060e0c;
+    --gold: #f5cb5c;
+    --gold-bright: #ffe699;
+    --gold-glow: rgba(245, 203, 92, 0.45);
+    --red-neon: #ff4757;
+    --silver-neon: #e2e8f0;
+    --card-w: 88px;
+    --card-h: 128px;
+    --glass-border: rgba(255, 255, 255, 0.14);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+
+  body {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    background:
+      radial-gradient(circle at 20% 20%, rgba(245, 203, 92, 0.08), transparent 40%),
+      radial-gradient(circle at 80% 80%, rgba(16, 185, 129, 0.08), transparent 40%),
+      radial-gradient(circle at 50% 50%, var(--bg-mid), var(--bg-deep));
+    color: #f8fafc;
+    height: 100vh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ===== Glossy Dark HUD ===== */
+  header {
+    height: 64px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 24px;
+    background: linear-gradient(180deg, rgba(12, 16, 20, 0.92), rgba(7, 10, 14, 0.72));
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid rgba(245, 203, 92, 0.28);
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.65);
+    z-index: 40;
+    gap: 12px;
+  }
+  .brand {
+    font-family: 'Cinzel', serif;
+    font-size: 1.15rem;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    background: linear-gradient(135deg, var(--gold-bright), var(--gold), #c89428);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    white-space: nowrap;
+  }
+  .hud-center {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .hud-pill {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 15px;
+    border-radius: 999px;
+    background: linear-gradient(145deg, rgba(255,255,255,0.08), rgba(255,255,255,0.02));
+    border: 1px solid rgba(245, 203, 92, 0.48);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.22), 0 0 20px rgba(245, 203, 92, 0.16);
+    font-size: 0.84rem;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .mode-select {
+    background: rgba(14, 19, 24, 0.95);
+    color: var(--gold-bright);
+    border: 1px solid rgba(245, 203, 92, 0.45);
+    border-radius: 999px;
+    padding: 6px 12px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+    outline: none;
+  }
+  .mode-select option { background: #0c1116; color: #f8fafc; }
+
+  .scores { display: flex; align-items: center; gap: 10px; }
+  .score-box {
+    background: linear-gradient(145deg, rgba(255,255,255,0.07), rgba(255,255,255,0.02));
+    border: 1px solid var(--glass-border);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.16);
+    padding: 6px 13px;
+    border-radius: 12px;
+    font-size: 0.82rem;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+  }
+  .score-box strong { color: var(--gold-bright); font-size: 1.05rem; }
+  .score-box.team-a { border-left: 3px solid #10b981; }
+  .score-box.team-b { border-left: 3px solid #f43f5e; }
+
+  .icon-btn {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    background: linear-gradient(145deg, rgba(255,255,255,0.1), rgba(255,255,255,0.02));
+    border: 1px solid var(--glass-border);
+    color: #fff;
+    cursor: pointer;
+    font-size: 0.95rem;
+    display: grid;
+    place-items: center;
+    transition: all 0.22s;
+  }
+  .icon-btn:hover {
+    background: var(--gold);
+    color: #05070a;
+    border-color: var(--gold);
+    box-shadow: 0 0 16px var(--gold-glow);
+  }
+
+  /* ===== Glossy Obsidian Arena Table ===== */
+  .stage {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 14px 24px 12px;
+    position: relative;
+  }
+  .table-rim {
+    width: 100%;
+    max-width: 1280px;
+    height: 100%;
+    max-height: 780px;
+    padding: 14px;
+    border-radius: 170px;
+    background: linear-gradient(145deg, #272c33, #0b0d10 45%, #1c1917 100%);
+    box-shadow:
+      0 35px 80px rgba(0, 0, 0, 0.92),
+      0 0 0 1.5px rgba(245, 203, 92, 0.42),
+      inset 0 2px 6px rgba(255, 255, 255, 0.2);
+    position: relative;
+  }
+  .table-felt {
+    width: 100%;
+    height: 100%;
+    border-radius: 155px;
+    background: radial-gradient(ellipse at 50% 42%, var(--felt-1) 0%, #071412 58%, var(--felt-2) 100%);
+    box-shadow:
+      inset 0 0 110px rgba(0, 0, 0, 0.85),
+      inset 0 0 0 1.5px rgba(245, 203, 92, 0.25);
+    position: relative;
+    overflow: hidden;
+  }
+  .table-felt::after {
+    content: "";
+    position: absolute;
+    top: -40%;
+    left: -10%;
+    width: 120%;
+    height: 70%;
+    background: linear-gradient(180deg, rgba(255,255,255,0.055), transparent);
+    border-radius: 50%;
+    pointer-events: none;
+  }
+  .table-ring {
+    position: absolute;
+    top: 46%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 390px;
+    height: 250px;
+    border-radius: 50%;
+    border: 1px dashed rgba(245, 203, 92, 0.22);
+    pointer-events: none;
+  }
+  .table-watermark {
+    position: absolute;
+    top: 46%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-family: 'Cinzel', serif;
+    font-size: 1.9rem;
+    letter-spacing: 8px;
+    color: rgba(245, 203, 92, 0.09);
+    pointer-events: none;
+    white-space: nowrap;
+  }
+
+  /* ===== Status Toast ===== */
+  .toast {
+    position: absolute;
+    top: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: linear-gradient(145deg, rgba(16, 22, 26, 0.92), rgba(7, 10, 12, 0.94));
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(245, 203, 92, 0.38);
+    color: var(--gold-bright);
+    padding: 7px 24px;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    z-index: 30;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255,255,255,0.16);
+  }
+
+  /* ===== Player Seats ===== */
+  .seat {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    z-index: 12;
+  }
+  .seat-top { top: 52px; left: 50%; transform: translateX(-50%); }
+  .seat-left { left: 32px; top: 46%; transform: translateY(-50%); }
+  .seat-right { right: 32px; top: 46%; transform: translateY(-50%); }
+  .seat-bottom { bottom: 16px; left: 50%; transform: translateX(-50%); width: 100%; }
+
+  .avatar-card {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 16px 7px 8px;
+    border-radius: 999px;
+    background: linear-gradient(145deg, rgba(22, 28, 34, 0.9), rgba(8, 12, 16, 0.92));
+    backdrop-filter: blur(14px);
+    border: 1px solid var(--glass-border);
+    box-shadow: 0 10px 24px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.18);
+    transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .avatar-card.active {
+    border-color: var(--gold-bright);
+    box-shadow: 0 0 28px rgba(245, 203, 92, 0.65), inset 0 1px 0 rgba(255,255,255,0.35);
+    transform: scale(1.06);
+  }
+  .avatar-circle {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #1f2937, #090d12);
+    border: 2px solid rgba(255,255,255,0.2);
+    display: grid;
+    place-items: center;
+    font-size: 0.85rem;
+    font-weight: 800;
+  }
+  .avatar-card.team-a .avatar-circle { border-color: #10b981; box-shadow: 0 0 10px rgba(16,185,129,0.45); }
+  .avatar-card.team-b .avatar-circle { border-color: #f43f5e; box-shadow: 0 0 10px rgba(244,63,94,0.45); }
+  .avatar-meta { display: flex; flex-direction: column; line-height: 1.2; }
+  .avatar-name { font-size: 0.84rem; font-weight: 700; display: flex; align-items: center; gap: 6px; }
+  .avatar-sub { font-size: 0.72rem; color: #94a3b8; }
+  .bid-chip {
+    background: linear-gradient(135deg, var(--gold-bright), var(--gold));
+    color: #05070a;
+    font-size: 0.66rem;
+    font-weight: 800;
+    padding: 2px 7px;
+    border-radius: 999px;
+  }
+
+  /* AI Glossy Mini Card Backs */
+  .ai-hand-mini { display: flex; align-items: center; justify-content: center; height: 38px; }
+  .mini-back {
+    width: 26px;
+    height: 38px;
+    border-radius: 5px;
+    background: linear-gradient(135deg, #1e242c 0%, #0d1014 100%);
+    border: 1.5px solid rgba(245, 203, 92, 0.72);
+    box-shadow: 0 4px 10px rgba(0,0,0,0.65), inset 0 1px 0 rgba(255,255,255,0.2);
+    margin: 0 -9px;
+    position: relative;
+  }
+  .mini-back::after {
+    content: "♦";
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    font-size: 0.7rem;
+    color: rgba(245, 203, 92, 0.45);
+  }
+
+  /* ===== Trick Zone & 3D Throw Animations ===== */
+  .trick-zone {
+    position: absolute;
+    top: 46%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 350px;
+    height: 240px;
+    pointer-events: none;
+    z-index: 15;
+    perspective: 1000px;
+  }
+  .trick-slot {
+    position: absolute;
+    transition: transform 0.58s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
+  }
+  .trick-top    { top: -18px; left: 50%; transform: translateX(-50%); }
+  .trick-bottom { bottom: -18px; left: 50%; transform: translateX(-50%); }
+  .trick-left   { left: 6px; top: 50%; transform: translateY(-50%); }
+  .trick-right  { right: 6px; top: 50%; transform: translateY(-50%); }
+
+  @keyframes throw0 {
+    from { transform: translate(-50%, 160px) scale(0.75) rotateX(40deg) rotateZ(-8deg); opacity: 0; }
+    to   { transform: translate(-50%, 0) scale(1) rotateX(0) rotateZ(0); opacity: 1; }
+  }
+  @keyframes throw1 {
+    from { transform: translate(-200px, -50%) scale(0.7) rotateY(-45deg) rotateZ(-18deg); opacity: 0; }
+    to   { transform: translate(0, -50%) scale(1) rotateY(0) rotateZ(0); opacity: 1; }
+  }
+  @keyframes throw2 {
+    from { transform: translate(-50%, -160px) scale(0.7) rotateX(-45deg) rotateZ(12deg); opacity: 0; }
+    to   { transform: translate(-50%, 0) scale(1) rotateX(0) rotateZ(0); opacity: 1; }
+  }
+  @keyframes throw3 {
+    from { transform: translate(200px, -50%) scale(0.7) rotateY(45deg) rotateZ(18deg); opacity: 0; }
+    to   { transform: translate(0, -50%) scale(1) rotateY(0) rotateZ(0); opacity: 1; }
+  }
+  .anim-0 { animation: throw0 0.44s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+  .anim-1 { animation: throw1 0.44s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+  .anim-2 { animation: throw2 0.44s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+  .anim-3 { animation: throw3 0.44s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+  /* ===== ULTRA PREMIUM DARK GLOSSY CARD ===== */
+  .card {
+    width: var(--card-w);
+    height: var(--card-h);
+    border-radius: 12px;
+    background: linear-gradient(155deg, #252b34 0%, #14181e 48%, #0a0c10 100%);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    box-shadow:
+      0 14px 28px rgba(0, 0, 0, 0.72),
+      inset 0 1px 1px rgba(255, 255, 255, 0.28),
+      inset 0 -2px 8px rgba(0, 0, 0, 0.65);
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 7px 9px;
+    color: var(--silver-neon);
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s, border-color 0.24s, filter 0.24s;
+  }
+  .card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(125deg, rgba(255,255,255,0.16) 0%, rgba(255,255,255,0.03) 38%, transparent 52%);
+    pointer-events: none;
+  }
+  .card::after {
+    content: "";
+    position: absolute;
+    top: 0; left: -120%;
+    width: 60%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.28), transparent);
+    transform: skewX(-25deg);
+    pointer-events: none;
+    transition: left 0.55s ease;
+  }
+  .card.playable:hover::after { left: 150%; }
+  .card-frame {
+    position: absolute;
+    inset: 4px;
+    border-radius: 8px;
+    border: 1px solid rgba(245, 203, 92, 0.14);
+    pointer-events: none;
+  }
+  .card.red {
+    color: var(--red-neon);
+    border-color: rgba(255, 71, 87, 0.35);
+    text-shadow: 0 0 12px rgba(255, 71, 87, 0.35);
+  }
+  .card.black {
+    color: #f1f5f9;
+    border-color: rgba(226, 232, 240, 0.24);
+    text-shadow: 0 0 10px rgba(255, 255, 255, 0.18);
+  }
+  .card.trump-card {
+    border-color: rgba(245, 203, 92, 0.65);
+    box-shadow:
+      0 14px 28px rgba(0, 0, 0, 0.72),
+      0 0 16px rgba(245, 203, 92, 0.24),
+      inset 0 1px 1px rgba(255, 230, 153, 0.35);
+  }
+  .card-corner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    line-height: 1;
+    width: 18px;
+    font-weight: 800;
+    z-index: 2;
+  }
+  .card-corner .rank { font-size: 1rem; letter-spacing: -0.5px; }
+  .card-corner .suit-sm { font-size: 0.85rem; margin-top: 2px; }
+  .card-corner.bottom { align-self: flex-end; transform: rotate(180deg); }
+  .card-center {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    z-index: 1;
+  }
+  .card-center .big-suit { font-size: 2.3rem; line-height: 1; }
+  .card-center.face { font-family: 'Cinzel', serif; }
+  .card-center.face .crown {
+    font-size: 0.95rem;
+    color: var(--gold-bright);
+    margin-bottom: -1px;
+    text-shadow: 0 0 10px rgba(245, 203, 92, 0.65);
+  }
+  .card-center.face .big-suit { font-size: 1.9rem; }
+
+  /* Player Hand Fan Layout */
+  .player-hand {
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    min-height: 142px;
+    padding: 0 28px;
+    perspective: 1000px;
+  }
+  .player-hand .card { margin: 0 -14px; transform-origin: bottom center; }
+  .player-hand .card.playable { cursor: pointer; }
+  .player-hand .card.playable:hover {
+    transform: translateY(-32px) scale(1.12) rotate(0deg) !important;
+    z-index: 60 !important;
+    border-color: var(--gold-bright);
+    box-shadow: 0 24px 40px rgba(0,0,0,0.85), 0 0 24px rgba(245, 203, 92, 0.55);
+  }
+  .player-hand .card.dimmed { filter: brightness(0.45) saturate(0.5); cursor: not-allowed; }
+
+  /* ===== Glossy Modal Panel ===== */
+  .panel {
+    position: absolute;
+    top: 46%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: linear-gradient(155deg, rgba(20, 26, 32, 0.96), rgba(8, 11, 14, 0.98));
+    backdrop-filter: blur(20px);
+    border: 1.5px solid var(--gold);
+    border-radius: 22px;
+    padding: 26px 32px;
+    min-width: 350px;
+    max-width: 470px;
+    text-align: center;
+    z-index: 80;
+    box-shadow:
+      0 30px 70px rgba(0,0,0,0.9),
+      0 0 36px rgba(245, 203, 92, 0.22),
+      inset 0 1px 0 rgba(255,255,255,0.22);
+    animation: popIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  @keyframes popIn {
+    from { opacity: 0; transform: translate(-50%, -44%) scale(0.92); }
+    to   { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  }
+  .panel h3 {
+    font-family: 'Cinzel', serif;
+    color: var(--gold-bright);
+    font-size: 1.35rem;
+    margin-bottom: 8px;
+    letter-spacing: 1px;
+  }
+  .panel p { color: #cbd5e1; font-size: 0.92rem; margin-bottom: 16px; line-height: 1.5; }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 9px; justify-content: center; }
+  .btn {
+    padding: 10px 18px;
+    border-radius: 12px;
+    border: 1px solid rgba(255,255,255,0.2);
+    background: linear-gradient(145deg, rgba(255,255,255,0.1), rgba(255,255,255,0.03));
+    color: #fff;
+    font-weight: 700;
+    font-size: 0.92rem;
+    cursor: pointer;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.16);
+    transition: all 0.2s;
+  }
+  .btn:hover {
+    background: linear-gradient(135deg, var(--gold-bright), var(--gold));
+    color: #05070a;
+    border-color: var(--gold);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 18px rgba(245, 203, 92, 0.4);
+  }
+  .btn-gold {
+    background: linear-gradient(135deg, var(--gold-bright), var(--gold));
+    color: #05070a;
+    border-color: var(--gold);
+    padding: 11px 26px;
+  }
+  .btn-suit {
+    min-width: 124px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-size: 1rem;
+  }
+
+  /* ===== Developer Credit Badge ===== */
+  .dev-credit {
+    position: fixed;
+    right: 18px;
+    bottom: 12px;
+    z-index: 100;
+    font-size: 0.72rem;
+    letter-spacing: 0.6px;
+    color: rgba(248, 250, 252, 0.78);
+    background: linear-gradient(145deg, rgba(20, 26, 32, 0.85), rgba(8, 11, 14, 0.9));
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(245, 203, 92, 0.35);
+    padding: 5px 12px;
+    border-radius: 999px;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.6);
+    pointer-events: none;
+  }
+  .dev-credit span { color: var(--gold-bright); font-weight: 700; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">♠ ITALIAN CARD GAME</div>
+  <div class="hud-center">
+    <select id="modeSelect" class="mode-select" title="Select Difficulty">
+      <option value="easy">Mode: Easy (Lv.1)</option>
+      <option value="moderate" selected>Mode: Moderate (Lv.2)</option>
+      <option value="hard">Mode: Hard (Lv.3)</option>
+      <option value="difficult">Mode: Difficult (Lv.4)</option>
+    </select>
+    <div class="hud-pill" id="trumpBadge">Power Card: —</div>
+  </div>
+  <div class="scores">
+    <div class="score-box team-a">Team A: <strong id="scoreA">0</strong> / 50</div>
+    <div class="score-box team-b">Team B: <strong id="scoreB">0</strong> / 50</div>
+    <button class="icon-btn" id="soundToggle" title="Toggle Sound">🔊</button>
+  </div>
+</header>
+
+<div class="stage">
+  <div class="table-rim">
+    <div class="table-felt">
+      <div class="table-ring"></div>
+      <div class="table-watermark">OBSIDIAN ROYAL</div>
+      <div class="toast" id="toastMsg">Preparing Fair Deck...</div>
+
+      <!-- Top: Partner -->
+      <div class="seat seat-top">
+        <div class="avatar-card team-a" id="badge-2">
+          <div class="avatar-circle">P</div>
+          <div class="avatar-meta">
+            <span class="avatar-name">Partner <span class="bid-chip" id="bid-2" style="display:none"></span></span>
+            <span class="avatar-sub" id="info-2">Tricks: 0</span>
+          </div>
+        </div>
+        <div class="ai-hand-mini" id="ai-hand-2"></div>
+      </div>
+
+      <!-- Left: Opponent 1 -->
+      <div class="seat seat-left">
+        <div class="avatar-card team-b" id="badge-1">
+          <div class="avatar-circle">O1</div>
+          <div class="avatar-meta">
+            <span class="avatar-name">Opponent 1 <span class="bid-chip" id="bid-1" style="display:none"></span></span>
+            <span class="avatar-sub" id="info-1">Tricks: 0</span>
+          </div>
+        </div>
+        <div class="ai-hand-mini" id="ai-hand-1"></div>
+      </div>
+
+      <!-- Right: Opponent 2 -->
+      <div class="seat seat-right">
+        <div class="avatar-card team-b" id="badge-3">
+          <div class="avatar-circle">O2</div>
+          <div class="avatar-meta">
+            <span class="avatar-name">Opponent 2 <span class="bid-chip" id="bid-3" style="display:none"></span></span>
+            <span class="avatar-sub" id="info-3">Tricks: 0</span>
+          </div>
+        </div>
+        <div class="ai-hand-mini" id="ai-hand-3"></div>
+      </div>
+
+      <!-- Center Trick Zone -->
+      <div class="trick-zone">
+        <div class="trick-slot trick-top" id="trick-2"></div>
+        <div class="trick-slot trick-left" id="trick-1"></div>
+        <div class="trick-slot trick-right" id="trick-3"></div>
+        <div class="trick-slot trick-bottom" id="trick-0"></div>
+      </div>
+
+      <!-- Modal Panel -->
+      <div class="panel" id="panel" style="display:none;"></div>
+
+      <!-- Bottom: You -->
+      <div class="seat seat-bottom">
+        <div class="player-hand" id="playerHand"></div>
+        <div class="avatar-card team-a" id="badge-0">
+          <div class="avatar-circle">Y</div>
+          <div class="avatar-meta">
+            <span class="avatar-name">You <span class="bid-chip" id="bid-0" style="display:none"></span></span>
+            <span class="avatar-sub" id="info-0">Tricks: 0</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div class="dev-credit">Developed by: <span>Md Tain Al Islam Turzo</span></div>
+
+<script>
+// ===== Web Audio Synthesizer =====
+let soundOn = true;
+const AudioCtx = window.AudioContext || window.webkitAudioContext;
+let audioCtx;
+function ensureAudio() {
+  if (!audioCtx) audioCtx = new AudioCtx();
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+}
+function playSound(type) {
+  if (!soundOn) return;
+  try {
+    ensureAudio();
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    if (type === 'card') {
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(300, now);
+      osc.frequency.exponentialRampToValueAtTime(85, now + 0.08);
+      gain.gain.setValueAtTime(0.16, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+      osc.start(now); osc.stop(now + 0.09);
+    } else if (type === 'bid') {
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(540, now);
+      osc.frequency.exponentialRampToValueAtTime(720, now + 0.08);
+      gain.gain.setValueAtTime(0.11, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+      osc.start(now); osc.stop(now + 0.14);
+    } else if (type === 'win') {
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(440, now);
+      osc.frequency.setValueAtTime(554.37, now + 0.08);
+      osc.frequency.setValueAtTime(659.25, now + 0.16);
+      osc.frequency.setValueAtTime(880, now + 0.24);
+      gain.gain.setValueAtTime(0.12, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.5);
+      osc.start(now); osc.stop(now + 0.5);
+    }
+  } catch (e) {}
+}
+document.getElementById('soundToggle').onclick = function() {
+  soundOn = !soundOn;
+  this.textContent = soundOn ? '🔊' : '🔇';
+};
+
+// ===== Constants & Fair RNG =====
+const MODES = ['easy', 'moderate', 'hard', 'difficult'];
+const MODE_LABELS = { easy: 'Easy (Lv.1)', moderate: 'Moderate (Lv.2)', hard: 'Hard (Lv.3)', difficult: 'Difficult (Lv.4)' };
+
+const SUITS = [
+  { id: 'hearts', name: 'Hearts', symbol: '♥', color: 'red' },
+  { id: 'spades', name: 'Spades', symbol: '♠', color: 'black' },
+  { id: 'chira',  name: 'Chira',  symbol: '♣', color: 'black' },
+  { id: 'daiz',   name: 'Daiz',   symbol: '♦', color: 'red' }
+];
+const RANKS = ['2','3','4','5','6','7','8','9','10','J','Q','K','A'];
+const NAMES = ['You', 'Opponent 1', 'Partner', 'Opponent 2'];
+
+// 100% Unbiased Cryptographic Random Integer [0, max)
+function fairRandomInt(max) {
+  if (window.crypto && window.crypto.getRandomValues) {
+    const arr = new Uint32Array(1);
+    const limit = Math.floor(0x100000000 / max) * max;
+    let r;
+    do {
+      window.crypto.getRandomValues(arr);
+      r = arr[0];
+    } while (r >= limit);
+    return r % max;
+  }
+  return Math.floor(Math.random() * max);
+}
+
+let state = {
+  difficulty: 'moderate',
+  deck: [],
+  hands: [[], [], [], []],
+  scores: { A: 0, B: 0 },
+  tricksWon: { A: 0, B: 0 },
+  playerTricks: [0, 0, 0, 0],
+  dealerFirst: 0,
+  turn: 0,
+  phase: 'deal5',
+  highestBid: 0,
+  highestBidder: -1,
+  bidsMade: 0,
+  trump: null,
+  currentTrick: [],
+  leadSuit: null,
+  playedCards: [] // tracked for Difficult AI memory
+};
+
+document.getElementById('modeSelect').onchange = function() {
+  state.difficulty = this.value;
+  setToast(`Difficulty set to ${MODE_LABELS[state.difficulty]}`);
+};
+
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const suitObj = id => SUITS.find(s => s.id === id);
+const rankVal = r => RANKS.indexOf(r);
+const teamOf = p => (p % 2 === 0 ? 'A' : 'B');
+const setToast = msg => document.getElementById('toastMsg').textContent = msg;
+
+function cardBeats(challenger, currentBest) {
+  const cTr = challenger.suit === state.trump;
+  const bTr = currentBest.suit === state.trump;
+  if (cTr && !bTr) return true;
+  if (!cTr && bTr) return false;
+  if (challenger.suit === currentBest.suit) return rankVal(challenger.rank) > rankVal(currentBest.rank);
+  return false;
+}
+
+function getCurrentWinnerPlay() {
+  let win = state.currentTrick[0];
+  for (let i = 1; i < state.currentTrick.length; i++) {
+    if (cardBeats(state.currentTrick[i].card, win.card)) win = state.currentTrick[i];
+  }
+  return win;
+}
+
+function buildCardHTML(card, extraClass = '', style = '') {
+  const s = suitObj(card.suit);
+  const isFace = ['J','Q','K','A'].includes(card.rank);
+  const isTrump = state.trump && card.suit === state.trump;
+  const crown = card.rank === 'K' ? '♛' : card.rank === 'Q' ? '♕' : card.rank === 'J' ? '♝' : card.rank === 'A' ? '★' : '';
+  return `
+    <div class="card ${s.color} ${isTrump ? 'trump-card' : ''} ${extraClass}" style="${style}">
+      <div class="card-frame"></div>
+      <div class="card-corner">
+        <span class="rank">${card.rank}</span>
+        <span class="suit-sm">${s.symbol}</span>
+      </div>
+      <div class="card-center ${isFace ? 'face' : ''}">
+        ${crown ? `<span class="crown">${crown}</span>` : ''}
+        <span class="big-suit">${s.symbol}</span>
+      </div>
+      <div class="card-corner bottom">
+        <span class="rank">${card.rank}</span>
+        <span class="suit-sm">${s.symbol}</span>
+      </div>
+    </div>
+  `;
+}
+
+function updateUI() {
+  document.getElementById('scoreA').textContent = state.scores.A;
+  document.getElementById('scoreB').textContent = state.scores.B;
+  document.getElementById('modeSelect').value = state.difficulty;
+
+  const trumpEl = document.getElementById('trumpBadge');
+  if (state.trump) {
+    const s = suitObj(state.trump);
+    trumpEl.innerHTML = `Power: <span style="color:${s.color==='red'?'#ff4757':'#f8fafc'};font-size:1.05rem;">${s.symbol} ${s.name}</span> &nbsp;•&nbsp; Bid ${state.highestBid}`;
+  } else {
+    trumpEl.textContent = 'Power Card: —';
+  }
+
+  for (let i = 0; i < 4; i++) {
+    const b = document.getElementById(`badge-${i}`);
+    b.classList.toggle('active', state.turn === i && ['bid','chooseTrump','play'].includes(state.phase));
+    document.getElementById(`info-${i}`).textContent = `Tricks: ${state.playerTricks[i]}`;
+    const bidChip = document.getElementById(`bid-${i}`);
+    if (state.highestBidder === i && state.highestBid > 0) {
+      bidChip.style.display = 'inline-block';
+      bidChip.textContent = `BID ${state.highestBid}`;
+    } else {
+      bidChip.style.display = 'none';
+    }
+    if (i !== 0) {
+      const mini = document.getElementById(`ai-hand-${i}`);
+      mini.innerHTML = '<div class="mini-back"></div>'.repeat(Math.min(state.hands[i].length, 8));
+    }
+  }
+
+  const handEl = document.getElementById('playerHand');
+  handEl.innerHTML = '';
+  state.hands[0].sort((a,b) => {
+    if (a.suit !== b.suit) return SUITS.findIndex(s=>s.id===a.suit) - SUITS.findIndex(s=>s.id===b.suit);
+    return rankVal(b.rank) - rankVal(a.rank);
+  });
+
+  const canFollow = state.leadSuit && state.hands[0].some(c => c.suit === state.leadSuit);
+  const total = state.hands[0].length;
+
+  state.hands[0].forEach((card, idx) => {
+    const isMyTurn = state.phase === 'play' && state.turn === 0;
+    const isValid = isMyTurn && (!canFollow || card.suit === state.leadSuit);
+    const mid = (total - 1) / 2;
+    const angle = (idx - mid) * 2.5;
+    const lift = Math.abs(idx - mid) * 2.2;
+    const style = `transform: rotate(${angle}deg) translateY(${lift}px); z-index:${idx+1};`;
+    const cls = isValid ? 'playable' : (isMyTurn ? 'dimmed' : '');
+
+    const wrapper = document.createElement('div');
+    wrapper.innerHTML = buildCardHTML(card, cls, style);
+    const cardEl = wrapper.firstElementChild;
+    if (isValid) cardEl.onclick = () => playCard(0, idx);
+    handEl.appendChild(cardEl);
+  });
+}
+
+function renderTrickCard(player, card) {
+  const slot = document.getElementById(`trick-${player}`);
+  slot.style.transform = '';
+  slot.style.opacity = '1';
+  slot.innerHTML = buildCardHTML(card, `anim-${player}`);
+}
+
+function clearTrickSlots() {
+  for (let i = 0; i < 4; i++) {
+    const slot = document.getElementById(`trick-${i}`);
+    slot.innerHTML = '';
+    slot.style.transform = '';
+    slot.style.opacity = '1';
+  }
+}
+
+function showPanel(html) {
+  const p = document.getElementById('panel');
+  p.innerHTML = html;
+  p.style.display = 'block';
+}
+const hidePanel = () => document.getElementById('panel').style.display = 'none';
+
+// Pure Neutral Fisher-Yates Shuffle (Zero Bias, Zero Scripting)
+function createFairDeck() {
+  const d = [];
+  for (const s of SUITS) for (const r of RANKS) d.push({ suit: s.id, rank: r });
+  for (let i = d.length - 1; i > 0; i--) {
+    const j = fairRandomInt(i + 1);
+    [d[i], d[j]] = [d[j], d[i]];
+  }
+  return d;
+}
+
+async function startRound() {
+  hidePanel();
+  clearTrickSlots();
+  state.deck = createFairDeck();
+  state.hands = [[], [], [], []];
+  state.tricksWon = { A: 0, B: 0 };
+  state.playerTricks = [0, 0, 0, 0];
+  state.highestBid = 0;
+  state.highestBidder = -1;
+  state.bidsMade = 0;
+  state.trump = null;
+  state.currentTrick = [];
+  state.leadSuit = null;
+  state.playedCards = [];
+  state.phase = 'deal5';
+
+  setToast(`Fair Shuffle Complete • ${MODE_LABELS[state.difficulty]}`);
+  for (let r = 0; r < 5; r++) {
+    for (let p = 0; p < 4; p++) state.hands[(state.dealerFirst + p) % 4].push(state.deck.pop());
+    playSound('card');
+    updateUI();
+    await sleep(110);
+  }
+
+  state.turn = state.dealerFirst;
+  state.phase = 'bid';
+  setToast(`Bidding starts with ${NAMES[state.turn]}`);
+  nextBidStep();
+}
+
+function aiEvaluateBid(hand) {
+  const counts = { hearts: 0, spades: 0, chira: 0, daiz: 0 };
+  let high = 0;
+  let aces = 0;
+  hand.forEach(c => {
+    counts[c.suit]++;
+    if (rankVal(c.rank) >= rankVal('Q')) high++;
+    if (c.rank === 'A') aces++;
+  });
+  const best = Math.max(...Object.values(counts));
+  const score = best + high + (state.difficulty === 'difficult' ? aces * 0.6 : 0);
+
+  if (state.difficulty === 'easy') return score >= 5.5 ? 7 : 0;
+  if (score >= 7.2) return 9;
+  if (score >= 5.8) return 8;
+  if (score >= 4.2) return 7;
+  return 0;
+}
+
+async function nextBidStep() {
+  updateUI();
+  if (state.bidsMade >= 4) {
+    state.phase = 'chooseTrump';
+    state.turn = state.highestBidder;
+    updateUI();
+    if (state.highestBidder === 0) {
+      showTrumpModal();
+    } else {
+      setToast(`${NAMES[state.highestBidder]} is selecting Power Card...`);
+      await sleep(750);
+      const counts = { hearts: 0, spades: 0, chira: 0, daiz: 0 };
+      state.hands[state.highestBidder].forEach(c => {
+        counts[c.suit] += 1 + (rankVal(c.rank) / 20);
+      });
+      state.trump = Object.keys(counts).sort((a,b)=>counts[b]-counts[a])[0];
+      finishDealingAndStart();
+    }
+    return;
+  }
+
+  const isForced = (state.bidsMade === 3 && state.highestBid === 0);
+  if (state.turn === 0) {
+    const min = Math.max(7, state.highestBid + 1);
+    let btns = '';
+    for (let b = min; b <= 13; b++) btns += `<button class="btn" onclick="submitBid(0, ${b})">${b}</button>`;
+    if (!isForced) btns += `<button class="btn" onclick="submitBid(0, 0)">Pass</button>`;
+    showPanel(`
+      <h3>Place Your Bid</h3>
+      <p>${isForced ? 'Everyone passed! You must bid at least 7.' : `Current highest bid: <strong>${state.highestBid || 'None'}</strong>`}</p>
+      <div class="btn-row">${btns}</div>
+    `);
+  } else {
+    setToast(`${NAMES[state.turn]} is bidding...`);
+    await sleep(700);
+    let bid = aiEvaluateBid(state.hands[state.turn]);
+    if (isForced) bid = 7;
+    else if (bid <= state.highestBid) bid = 0;
+    submitBid(state.turn, bid);
+  }
+}
+
+window.submitBid = async function(player, bid) {
+  hidePanel();
+  playSound('bid');
+  if (bid > state.highestBid) {
+    state.highestBid = bid;
+    state.highestBidder = player;
+    setToast(`${NAMES[player]} bid ${bid}!`);
+  } else {
+    setToast(`${NAMES[player]} passed`);
+  }
+  state.bidsMade++;
+  state.turn = (state.turn + 1) % 4;
+  await sleep(550);
+  nextBidStep();
+};
+
+function showTrumpModal() {
+  const btns = SUITS.map(s => `
+    <button class="btn btn-suit" onclick="chooseTrump('${s.id}')" style="color:${s.color==='red'?'#ff4757':'#f8fafc'}">
+      <span style="font-size:1.35rem">${s.symbol}</span> ${s.name}
+    </button>
+  `).join('');
+  showPanel(`
+    <h3>Choose Power Card</h3>
+    <p>You won the bid with <strong>${state.highestBid}</strong>. Select the Trump suit:</p>
+    <div class="btn-row">${btns}</div>
+  `);
+}
+
+window.chooseTrump = function(id) {
+  hidePanel();
+  playSound('win');
+  state.trump = id;
+  finishDealingAndStart();
+};
+
+async function finishDealingAndStart() {
+  const s = suitObj(state.trump);
+  setToast(`Power Card: ${s.name} ${s.symbol} — Dealing 4 + 4 cards...`);
+  updateUI();
+  await sleep(600);
+
+  for (let batch = 0; batch < 2; batch++) {
+    for (let p = 0; p < 4; p++) {
+      for (let c = 0; c < 4; c++) state.hands[(state.dealerFirst + p) % 4].push(state.deck.pop());
+    }
+    playSound('card');
+    updateUI();
+    await sleep(340);
+  }
+
+  state.phase = 'play';
+  state.turn = (state.highestBidder + 1) % 4;
+  setToast(`${NAMES[state.turn]} leads the first trick!`);
+  updateUI();
+  if (state.turn !== 0) aiPlayTurn();
+}
+
+function playCard(player, idx) {
+  const card = state.hands[player].splice(idx, 1)[0];
+  if (state.currentTrick.length === 0) state.leadSuit = card.suit;
+  state.currentTrick.push({ player, card });
+  state.playedCards.push(card);
+  playSound('card');
+  renderTrickCard(player, card);
+  updateUI();
+
+  if (state.currentTrick.length === 4) {
+    setTimeout(resolveTrick, 820);
+  } else {
+    state.turn = (state.turn + 1) % 4;
+    updateUI();
+    if (state.turn !== 0) aiPlayTurn();
+    else setToast('Your turn — play a card');
+  }
+}
+
+// ===== Smart Multi-Level AI (Easy / Moderate / Hard / Difficult) =====
+function chooseAICardIndex(player) {
+  const hand = state.hands[player];
+  let valid = [];
+  if (state.leadSuit) hand.forEach((c, i) => { if (c.suit === state.leadSuit) valid.push(i); });
+  if (valid.length === 0) valid = hand.map((_, i) => i);
+
+  if (valid.length === 1) return valid[0];
+
+  // Mode 1: Easy (mostly casual / random valid moves)
+  if (state.difficulty === 'easy') {
+    if (fairRandomInt(100) < 60) return valid[fairRandomInt(valid.length)];
+    valid.sort((a, b) => rankVal(hand[a].rank) - rankVal(hand[b].rank));
+    return valid[0];
+  }
+
+  // Sort valid cards low-to-high
+  const sortedLow = [...valid].sort((a, b) => rankVal(hand[a].rank) - rankVal(hand[b].rank));
+
+  // Leading a trick
+  if (state.currentTrick.length === 0) {
+    if (state.difficulty === 'moderate') {
+      return sortedLow[sortedLow.length - 1];
+    }
+    // Hard / Difficult: lead non-trump Aces/highest, else shortest safe low card
+    const nonTrump = sortedLow.filter(i => hand[i].suit !== state.trump);
+    const pool = nonTrump.length ? nonTrump : sortedLow;
+    if (state.difficulty === 'difficult') {
+      // If we hold the highest unplayed card in a suit, lead it
+      const guaranteed = pool.find(i => {
+        const c = hand[i];
+        const higherPlayedOrHeld = RANKS.slice(rankVal(c.rank) + 1).every(r =>
+          state.playedCards.some(p => p.suit === c.suit && p.rank === r)
+        );
+        return higherPlayedOrHeld;
+      });
+      if (guaranteed !== undefined) return guaranteed;
+    }
+    return pool[pool.length - 1];
+  }
+
+  // Following a trick
+  const curWin = getCurrentWinnerPlay();
+  const partnerIsWinning = teamOf(curWin.player) === teamOf(player);
+  const winningOptions = valid.filter(i => cardBeats(hand[i], curWin.card));
+  winningOptions.sort((a, b) => rankVal(hand[a].rank) - rankVal(hand[b].rank));
+
+  if (state.difficulty === 'moderate') {
+    if (winningOptions.length > 0 && !partnerIsWinning) return winningOptions[winningOptions.length - 1];
+    return sortedLow[0];
+  }
+
+  // Hard & Difficult: Smart team play (don't waste big cards when partner wins; win with cheapest card)
+  if (partnerIsWinning) {
+    // Discard lowest non-trump card
+    const nonTrump = sortedLow.filter(i => hand[i].suit !== state.trump);
+    return nonTrump.length ? nonTrump[0] : sortedLow[0];
+  }
+
+  if (winningOptions.length > 0) {
+    // Prefer winning with non-trump lowest beating card first
+    const nonTrumpWin = winningOptions.filter(i => hand[i].suit !== state.trump);
+    return nonTrumpWin.length ? nonTrumpWin[0] : winningOptions[0];
+  }
+
+  // Can't win: dump lowest non-trump card
+  const nonTrump = sortedLow.filter(i => hand[i].suit !== state.trump);
+  return nonTrump.length ? nonTrump[0] : sortedLow[0];
+}
+
+async function aiPlayTurn() {
+  setToast(`${NAMES[state.turn]} is thinking...`);
+  await sleep(560);
+  const pick = chooseAICardIndex(state.turn);
+  playCard(state.turn, pick);
+}
+
+async function resolveTrick() {
+  const win = getCurrentWinnerPlay();
+  const winner = win.player;
+  playSound('win');
+  setToast(`${NAMES[winner]} wins the trick!`);
+
+  const targets = {
+    0: 'translate(-50%, 195px) scale(0.35)',
+    1: 'translate(-250px, -50%) scale(0.35)',
+    2: 'translate(-50%, -195px) scale(0.35)',
+    3: 'translate(250px, -50%) scale(0.35)'
+  };
+  for (let i = 0; i < 4; i++) {
+    const slot = document.getElementById(`trick-${i}`);
+    slot.style.transform = targets[winner];
+    slot.style.opacity = '0';
+  }
+
+  await sleep(520);
+  clearTrickSlots();
+  state.tricksWon[teamOf(winner)]++;
+  state.playerTricks[winner]++;
+  state.currentTrick = [];
+  state.leadSuit = null;
+  state.turn = winner;
+  updateUI();
+
+  if (state.hands[0].length === 0) setTimeout(endRound, 380);
+  else if (state.turn !== 0) setTimeout(aiPlayTurn, 380);
+  else setToast('You won the trick! Lead next card.');
+}
+
+window.startNextMatch = function(nextMode) {
+  state.difficulty = nextMode;
+  state.scores = { A: 0, B: 0 };
+  state.dealerFirst = fairRandomInt(4);
+  startRound();
+};
+
+function endRound() {
+  const bidTeam = teamOf(state.highestBidder);
+  const oppTeam = bidTeam === 'A' ? 'B' : 'A';
+  const bidTricks = state.tricksWon[bidTeam];
+  const oppTricks = state.tricksWon[oppTeam];
+  let dBid = 0, dOpp = 0;
+
+  if (oppTricks < 4) {
+    dBid = bidTricks;
+    dOpp = -4;
+  } else {
+    dOpp = 4;
+    dBid = bidTricks >= state.highestBid ? state.highestBid : -state.highestBid;
+  }
+
+  state.scores[bidTeam] += dBid;
+  state.scores[oppTeam] += dOpp;
+  state.dealerFirst = (state.dealerFirst + 1) % 4;
+  updateUI();
+
+  if (state.scores.A >= 50 || state.scores.B >= 50) {
+    const userWon = state.scores.A >= 50;
+    const curIdx = MODES.indexOf(state.difficulty);
+    const nextMode = (userWon && curIdx < MODES.length - 1) ? MODES[curIdx + 1] : state.difficulty;
+    const levelUpMsg = (userWon && nextMode !== state.difficulty)
+      ? `<p style="color:#ffe699;"><strong>LEVEL UP!</strong> Next match unlocks <strong>${MODE_LABELS[nextMode]}</strong>!</p>`
+      : '';
+
+    showPanel(`
+      <h3>${userWon ? '🏆 Victory!' : '💀 Match Lost'}</h3>
+      <p>Final Score — Team A: <strong>${state.scores.A}</strong> &nbsp;|&nbsp; Team B: <strong>${state.scores.B}</strong></p>
+      ${levelUpMsg}
+      <div class="btn-row">
+        <button class="btn btn-gold" onclick="startNextMatch('${nextMode}')">${userWon && nextMode !== state.difficulty ? 'Play Next Level' : 'Play Again'}</button>
+      </div>
+    `);
+  } else {
+    showPanel(`
+      <h3>Round Summary</h3>
+      <p>Bidding Team (${bidTeam}) Bid <strong>${state.highestBid}</strong> • Won <strong>${bidTricks}</strong> tricks (${dBid>=0?'+':''}${dBid} pts)</p>
+      <p>Opponent Team (${oppTeam}) • Won <strong>${oppTricks}</strong> tricks (${dOpp>=0?'+':''}${dOpp} pts)</p>
+      <div class="btn-row"><button class="btn btn-gold" onclick="startRound()">Next Round</button></div>
+    `);
+  }
+}
+
+state.dealerFirst = fairRandomInt(4);
+startRound();
+</script>
+</body>
+</html>
