@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Italian Card Game — Obsidian Royal Edition</title>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -16,43 +16,45 @@
     --gold-glow: rgba(245, 203, 92, 0.45);
     --red-neon: #ff4757;
     --silver-neon: #e2e8f0;
-    --card-w: 88px;
-    --card-h: 128px;
+    --card-w: clamp(50px, 12vw, 88px);
+    --card-h: clamp(74px, 17.5vw, 128px);
     --glass-border: rgba(255, 255, 255, 0.14);
   }
 
-  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; }
 
-  body {
+  html, body {
+    width: 100%;
+    height: 100dvh;
+    overflow: hidden;
     font-family: 'Plus Jakarta Sans', sans-serif;
     background:
       radial-gradient(circle at 20% 20%, rgba(245, 203, 92, 0.08), transparent 40%),
       radial-gradient(circle at 80% 80%, rgba(16, 185, 129, 0.08), transparent 40%),
       radial-gradient(circle at 50% 50%, var(--bg-mid), var(--bg-deep));
     color: #f8fafc;
-    height: 100vh;
-    overflow: hidden;
     display: flex;
     flex-direction: column;
   }
 
-  /* ===== Glossy Dark HUD ===== */
+  /* ===== Glossy Dark Responsive HUD ===== */
   header {
-    height: 64px;
+    min-height: 60px;
     display: flex;
+    flex-wrap: wrap;
     justify-content: space-between;
     align-items: center;
-    padding: 0 24px;
-    background: linear-gradient(180deg, rgba(12, 16, 20, 0.92), rgba(7, 10, 14, 0.72));
+    padding: 8px 18px;
+    background: linear-gradient(180deg, rgba(12, 16, 20, 0.95), rgba(7, 10, 14, 0.78));
     backdrop-filter: blur(16px);
     border-bottom: 1px solid rgba(245, 203, 92, 0.28);
     box-shadow: 0 8px 30px rgba(0, 0, 0, 0.65);
     z-index: 40;
-    gap: 12px;
+    gap: 8px;
   }
   .brand {
     font-family: 'Cinzel', serif;
-    font-size: 1.15rem;
+    font-size: clamp(0.95rem, 2.2vw, 1.15rem);
     font-weight: 800;
     letter-spacing: 1.5px;
     background: linear-gradient(135deg, var(--gold-bright), var(--gold), #c89428);
@@ -63,18 +65,19 @@
   .hud-center {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: center;
   }
   .hud-pill {
     display: flex;
     align-items: center;
-    gap: 8px;
-    padding: 6px 15px;
+    gap: 6px;
+    padding: 5px 12px;
     border-radius: 999px;
     background: linear-gradient(145deg, rgba(255,255,255,0.08), rgba(255,255,255,0.02));
     border: 1px solid rgba(245, 203, 92, 0.48);
-    box-shadow: inset 0 1px 0 rgba(255,255,255,0.22), 0 0 20px rgba(245, 203, 92, 0.16);
-    font-size: 0.84rem;
+    font-size: 0.78rem;
     font-weight: 700;
     white-space: nowrap;
   }
@@ -83,57 +86,53 @@
     color: var(--gold-bright);
     border: 1px solid rgba(245, 203, 92, 0.45);
     border-radius: 999px;
-    padding: 6px 12px;
-    font-size: 0.8rem;
+    padding: 5px 10px;
+    font-size: 0.76rem;
     font-weight: 700;
     cursor: pointer;
     outline: none;
   }
   .mode-select option { background: #0c1116; color: #f8fafc; }
 
-  .scores { display: flex; align-items: center; gap: 10px; }
+  .scores { display: flex; align-items: center; gap: 8px; }
   .score-box {
     background: linear-gradient(145deg, rgba(255,255,255,0.07), rgba(255,255,255,0.02));
     border: 1px solid var(--glass-border);
-    box-shadow: inset 0 1px 0 rgba(255,255,255,0.16);
-    padding: 6px 13px;
-    border-radius: 12px;
-    font-size: 0.82rem;
+    padding: 5px 11px;
+    border-radius: 10px;
+    font-size: 0.78rem;
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 5px;
     white-space: nowrap;
   }
-  .score-box strong { color: var(--gold-bright); font-size: 1.05rem; }
+  .score-box strong { color: var(--gold-bright); font-size: 0.96rem; }
   .score-box.team-a { border-left: 3px solid #10b981; }
   .score-box.team-b { border-left: 3px solid #f43f5e; }
 
   .icon-btn {
-    width: 36px; height: 36px;
+    width: 32px; height: 32px;
     border-radius: 50%;
     background: linear-gradient(145deg, rgba(255,255,255,0.1), rgba(255,255,255,0.02));
     border: 1px solid var(--glass-border);
     color: #fff;
     cursor: pointer;
-    font-size: 0.95rem;
+    font-size: 0.9rem;
     display: grid;
     place-items: center;
     transition: all 0.22s;
+    flex-shrink: 0;
   }
-  .icon-btn:hover {
-    background: var(--gold);
-    color: #05070a;
-    border-color: var(--gold);
-    box-shadow: 0 0 16px var(--gold-glow);
-  }
+  .icon-btn:hover { background: var(--gold); color: #05070a; border-color: var(--gold); }
 
   /* ===== Glossy Obsidian Arena Table ===== */
   .stage {
     flex: 1;
+    min-height: 0;
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 14px 24px 12px;
+    padding: 10px 16px 26px;
     position: relative;
   }
   .table-rim {
@@ -141,11 +140,11 @@
     max-width: 1280px;
     height: 100%;
     max-height: 780px;
-    padding: 14px;
-    border-radius: 170px;
+    padding: clamp(6px, 1.5vw, 14px);
+    border-radius: clamp(28px, 12vw, 170px);
     background: linear-gradient(145deg, #272c33, #0b0d10 45%, #1c1917 100%);
     box-shadow:
-      0 35px 80px rgba(0, 0, 0, 0.92),
+      0 25px 60px rgba(0, 0, 0, 0.92),
       0 0 0 1.5px rgba(245, 203, 92, 0.42),
       inset 0 2px 6px rgba(255, 255, 255, 0.2);
     position: relative;
@@ -153,10 +152,10 @@
   .table-felt {
     width: 100%;
     height: 100%;
-    border-radius: 155px;
+    border-radius: clamp(22px, 11vw, 155px);
     background: radial-gradient(ellipse at 50% 42%, var(--felt-1) 0%, #071412 58%, var(--felt-2) 100%);
     box-shadow:
-      inset 0 0 110px rgba(0, 0, 0, 0.85),
+      inset 0 0 90px rgba(0, 0, 0, 0.85),
       inset 0 0 0 1.5px rgba(245, 203, 92, 0.25);
     position: relative;
     overflow: hidden;
@@ -164,33 +163,29 @@
   .table-felt::after {
     content: "";
     position: absolute;
-    top: -40%;
-    left: -10%;
-    width: 120%;
-    height: 70%;
+    top: -40%; left: -10%;
+    width: 120%; height: 70%;
     background: linear-gradient(180deg, rgba(255,255,255,0.055), transparent);
     border-radius: 50%;
     pointer-events: none;
   }
   .table-ring {
     position: absolute;
-    top: 46%;
-    left: 50%;
+    top: 45%; left: 50%;
     transform: translate(-50%, -50%);
-    width: 390px;
-    height: 250px;
+    width: min(390px, 68%);
+    height: min(250px, 42%);
     border-radius: 50%;
     border: 1px dashed rgba(245, 203, 92, 0.22);
     pointer-events: none;
   }
   .table-watermark {
     position: absolute;
-    top: 46%;
-    left: 50%;
+    top: 45%; left: 50%;
     transform: translate(-50%, -50%);
     font-family: 'Cinzel', serif;
-    font-size: 1.9rem;
-    letter-spacing: 8px;
+    font-size: clamp(0.95rem, 3vw, 1.9rem);
+    letter-spacing: clamp(3px, 0.8vw, 8px);
     color: rgba(245, 203, 92, 0.09);
     pointer-events: none;
     white-space: nowrap;
@@ -199,19 +194,22 @@
   /* ===== Status Toast ===== */
   .toast {
     position: absolute;
-    top: 16px;
+    top: 10px;
     left: 50%;
     transform: translateX(-50%);
-    background: linear-gradient(145deg, rgba(16, 22, 26, 0.92), rgba(7, 10, 12, 0.94));
+    background: linear-gradient(145deg, rgba(16, 22, 26, 0.94), rgba(7, 10, 12, 0.95));
     backdrop-filter: blur(12px);
     border: 1px solid rgba(245, 203, 92, 0.38);
     color: var(--gold-bright);
-    padding: 7px 24px;
+    padding: 5px 16px;
     border-radius: 999px;
-    font-size: 0.85rem;
+    font-size: clamp(0.7rem, 2vw, 0.85rem);
     font-weight: 600;
     z-index: 30;
-    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255,255,255,0.16);
+    white-space: nowrap;
+    max-width: 92%;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   /* ===== Player Seats ===== */
@@ -220,85 +218,80 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 8px;
+    gap: 5px;
     z-index: 12;
   }
-  .seat-top { top: 52px; left: 50%; transform: translateX(-50%); }
-  .seat-left { left: 32px; top: 46%; transform: translateY(-50%); }
-  .seat-right { right: 32px; top: 46%; transform: translateY(-50%); }
-  .seat-bottom { bottom: 16px; left: 50%; transform: translateX(-50%); width: 100%; }
+  .seat-top { top: 44px; left: 50%; transform: translateX(-50%); }
+  .seat-left { left: clamp(6px, 2.5vw, 32px); top: 45%; transform: translateY(-50%); }
+  .seat-right { right: clamp(6px, 2.5vw, 32px); top: 45%; transform: translateY(-50%); }
+  .seat-bottom { bottom: 8px; left: 50%; transform: translateX(-50%); width: 100%; }
 
   .avatar-card {
     display: flex;
     align-items: center;
-    gap: 10px;
-    padding: 7px 16px 7px 8px;
+    gap: 8px;
+    padding: 5px 12px 5px 6px;
     border-radius: 999px;
-    background: linear-gradient(145deg, rgba(22, 28, 34, 0.9), rgba(8, 12, 16, 0.92));
-    backdrop-filter: blur(14px);
+    background: linear-gradient(145deg, rgba(22, 28, 34, 0.92), rgba(8, 12, 16, 0.94));
     border: 1px solid var(--glass-border);
-    box-shadow: 0 10px 24px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.18);
-    transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.6);
+    transition: all 0.3s ease;
   }
   .avatar-card.active {
     border-color: var(--gold-bright);
-    box-shadow: 0 0 28px rgba(245, 203, 92, 0.65), inset 0 1px 0 rgba(255,255,255,0.35);
-    transform: scale(1.06);
+    box-shadow: 0 0 22px rgba(245, 203, 92, 0.65);
+    transform: scale(1.05);
   }
   .avatar-circle {
-    width: 36px; height: 36px;
+    width: clamp(26px, 6vw, 36px);
+    height: clamp(26px, 6vw, 36px);
     border-radius: 50%;
     background: linear-gradient(135deg, #1f2937, #090d12);
     border: 2px solid rgba(255,255,255,0.2);
     display: grid;
     place-items: center;
-    font-size: 0.85rem;
+    font-size: clamp(0.68rem, 1.8vw, 0.85rem);
     font-weight: 800;
   }
-  .avatar-card.team-a .avatar-circle { border-color: #10b981; box-shadow: 0 0 10px rgba(16,185,129,0.45); }
-  .avatar-card.team-b .avatar-circle { border-color: #f43f5e; box-shadow: 0 0 10px rgba(244,63,94,0.45); }
-  .avatar-meta { display: flex; flex-direction: column; line-height: 1.2; }
-  .avatar-name { font-size: 0.84rem; font-weight: 700; display: flex; align-items: center; gap: 6px; }
-  .avatar-sub { font-size: 0.72rem; color: #94a3b8; }
+  .avatar-card.team-a .avatar-circle { border-color: #10b981; }
+  .avatar-card.team-b .avatar-circle { border-color: #f43f5e; }
+  .avatar-meta { display: flex; flex-direction: column; line-height: 1.15; }
+  .avatar-name { font-size: clamp(0.68rem, 1.8vw, 0.84rem); font-weight: 700; display: flex; align-items: center; gap: 4px; white-space: nowrap; }
+  .avatar-sub { font-size: clamp(0.62rem, 1.5vw, 0.72rem); color: #94a3b8; white-space: nowrap; }
   .bid-chip {
     background: linear-gradient(135deg, var(--gold-bright), var(--gold));
     color: #05070a;
-    font-size: 0.66rem;
+    font-size: 0.6rem;
     font-weight: 800;
-    padding: 2px 7px;
+    padding: 1px 6px;
     border-radius: 999px;
   }
 
-  /* AI Glossy Mini Card Backs */
-  .ai-hand-mini { display: flex; align-items: center; justify-content: center; height: 38px; }
+  /* AI Mini Card Backs */
+  .ai-hand-mini { display: flex; align-items: center; justify-content: center; height: clamp(22px, 5vw, 38px); }
   .mini-back {
-    width: 26px;
-    height: 38px;
-    border-radius: 5px;
-    background: linear-gradient(135deg, #1e242c 0%, #0d1014 100%);
-    border: 1.5px solid rgba(245, 203, 92, 0.72);
-    box-shadow: 0 4px 10px rgba(0,0,0,0.65), inset 0 1px 0 rgba(255,255,255,0.2);
-    margin: 0 -9px;
+    width: clamp(16px, 3.6vw, 26px);
+    height: clamp(23px, 5.2vw, 38px);
+    border-radius: 4px;
+    background: linear-gradient(135deg, #1e242c, #0d1014);
+    border: 1px solid rgba(245, 203, 92, 0.72);
+    margin: 0 clamp(-10px, -1.8vw, -9px);
     position: relative;
   }
   .mini-back::after {
     content: "♦";
-    position: absolute;
-    inset: 0;
-    display: grid;
-    place-items: center;
-    font-size: 0.7rem;
-    color: rgba(245, 203, 92, 0.45);
+    position: absolute; inset: 0;
+    display: grid; place-items: center;
+    font-size: 0.55rem; color: rgba(245, 203, 92, 0.45);
   }
 
   /* ===== Trick Zone & 3D Throw Animations ===== */
   .trick-zone {
     position: absolute;
-    top: 46%;
-    left: 50%;
+    top: 45%; left: 50%;
     transform: translate(-50%, -50%);
-    width: 350px;
-    height: 240px;
+    width: clamp(180px, 52vw, 350px);
+    height: clamp(150px, 36vh, 240px);
     pointer-events: none;
     z-index: 15;
     perspective: 1000px;
@@ -307,41 +300,41 @@
     position: absolute;
     transition: transform 0.58s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
   }
-  .trick-top    { top: -18px; left: 50%; transform: translateX(-50%); }
-  .trick-bottom { bottom: -18px; left: 50%; transform: translateX(-50%); }
-  .trick-left   { left: 6px; top: 50%; transform: translateY(-50%); }
-  .trick-right  { right: 6px; top: 50%; transform: translateY(-50%); }
+  .trick-top    { top: -6px; left: 50%; transform: translateX(-50%); }
+  .trick-bottom { bottom: -6px; left: 50%; transform: translateX(-50%); }
+  .trick-left   { left: 0; top: 50%; transform: translateY(-50%); }
+  .trick-right  { right: 0; top: 50%; transform: translateY(-50%); }
 
   @keyframes throw0 {
-    from { transform: translate(-50%, 160px) scale(0.75) rotateX(40deg) rotateZ(-8deg); opacity: 0; }
-    to   { transform: translate(-50%, 0) scale(1) rotateX(0) rotateZ(0); opacity: 1; }
+    from { transform: translate(-50%, 120px) scale(0.75) rotateX(40deg); opacity: 0; }
+    to   { transform: translate(-50%, 0) scale(1) rotateX(0); opacity: 1; }
   }
   @keyframes throw1 {
-    from { transform: translate(-200px, -50%) scale(0.7) rotateY(-45deg) rotateZ(-18deg); opacity: 0; }
-    to   { transform: translate(0, -50%) scale(1) rotateY(0) rotateZ(0); opacity: 1; }
+    from { transform: translate(-140px, -50%) scale(0.7) rotateY(-45deg); opacity: 0; }
+    to   { transform: translate(0, -50%) scale(1) rotateY(0); opacity: 1; }
   }
   @keyframes throw2 {
-    from { transform: translate(-50%, -160px) scale(0.7) rotateX(-45deg) rotateZ(12deg); opacity: 0; }
-    to   { transform: translate(-50%, 0) scale(1) rotateX(0) rotateZ(0); opacity: 1; }
+    from { transform: translate(-50%, -120px) scale(0.7) rotateX(-45deg); opacity: 0; }
+    to   { transform: translate(-50%, 0) scale(1) rotateX(0); opacity: 1; }
   }
   @keyframes throw3 {
-    from { transform: translate(200px, -50%) scale(0.7) rotateY(45deg) rotateZ(18deg); opacity: 0; }
-    to   { transform: translate(0, -50%) scale(1) rotateY(0) rotateZ(0); opacity: 1; }
+    from { transform: translate(140px, -50%) scale(0.7) rotateY(45deg); opacity: 0; }
+    to   { transform: translate(0, -50%) scale(1) rotateY(0); opacity: 1; }
   }
-  .anim-0 { animation: throw0 0.44s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
-  .anim-1 { animation: throw1 0.44s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
-  .anim-2 { animation: throw2 0.44s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
-  .anim-3 { animation: throw3 0.44s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+  .anim-0 { animation: throw0 0.42s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+  .anim-1 { animation: throw1 0.42s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+  .anim-2 { animation: throw2 0.42s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+  .anim-3 { animation: throw3 0.42s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
 
   /* ===== ULTRA PREMIUM DARK GLOSSY CARD ===== */
   .card {
     width: var(--card-w);
     height: var(--card-h);
-    border-radius: 12px;
+    border-radius: clamp(7px, 1.8vw, 12px);
     background: linear-gradient(155deg, #252b34 0%, #14181e 48%, #0a0c10 100%);
     border: 1px solid rgba(255, 255, 255, 0.16);
     box-shadow:
-      0 14px 28px rgba(0, 0, 0, 0.72),
+      0 12px 24px rgba(0, 0, 0, 0.72),
       inset 0 1px 1px rgba(255, 255, 255, 0.28),
       inset 0 -2px 8px rgba(0, 0, 0, 0.65);
     position: relative;
@@ -349,123 +342,85 @@
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    padding: 7px 9px;
+    padding: clamp(4px, 1vw, 7px) clamp(5px, 1.2vw, 9px);
     color: var(--silver-neon);
-    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s, border-color 0.24s, filter 0.24s;
+    transition: transform 0.22s ease, box-shadow 0.22s ease, filter 0.22s ease;
+    flex-shrink: 0;
   }
   .card::before {
     content: "";
-    position: absolute;
-    inset: 0;
+    position: absolute; inset: 0;
     background: linear-gradient(125deg, rgba(255,255,255,0.16) 0%, rgba(255,255,255,0.03) 38%, transparent 52%);
     pointer-events: none;
   }
-  .card::after {
-    content: "";
-    position: absolute;
-    top: 0; left: -120%;
-    width: 60%; height: 100%;
-    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.28), transparent);
-    transform: skewX(-25deg);
-    pointer-events: none;
-    transition: left 0.55s ease;
-  }
-  .card.playable:hover::after { left: 150%; }
   .card-frame {
-    position: absolute;
-    inset: 4px;
-    border-radius: 8px;
+    position: absolute; inset: 3px;
+    border-radius: clamp(5px, 1.2vw, 8px);
     border: 1px solid rgba(245, 203, 92, 0.14);
     pointer-events: none;
   }
-  .card.red {
-    color: var(--red-neon);
-    border-color: rgba(255, 71, 87, 0.35);
-    text-shadow: 0 0 12px rgba(255, 71, 87, 0.35);
-  }
-  .card.black {
-    color: #f1f5f9;
-    border-color: rgba(226, 232, 240, 0.24);
-    text-shadow: 0 0 10px rgba(255, 255, 255, 0.18);
-  }
+  .card.red { color: var(--red-neon); border-color: rgba(255, 71, 87, 0.35); }
+  .card.black { color: #f1f5f9; border-color: rgba(226, 232, 240, 0.24); }
   .card.trump-card {
-    border-color: rgba(245, 203, 92, 0.65);
-    box-shadow:
-      0 14px 28px rgba(0, 0, 0, 0.72),
-      0 0 16px rgba(245, 203, 92, 0.24),
-      inset 0 1px 1px rgba(255, 230, 153, 0.35);
+    border-color: rgba(245, 203, 92, 0.7);
+    box-shadow: 0 12px 24px rgba(0,0,0,0.72), 0 0 14px rgba(245, 203, 92, 0.28);
   }
   .card-corner {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    line-height: 1;
-    width: 18px;
-    font-weight: 800;
-    z-index: 2;
+    display: flex; flex-direction: column; align-items: center;
+    line-height: 1; width: clamp(12px, 3vw, 18px);
+    font-weight: 800; z-index: 2;
   }
-  .card-corner .rank { font-size: 1rem; letter-spacing: -0.5px; }
-  .card-corner .suit-sm { font-size: 0.85rem; margin-top: 2px; }
+  .card-corner .rank { font-size: clamp(0.68rem, 2.2vw, 1rem); }
+  .card-corner .suit-sm { font-size: clamp(0.6rem, 1.9vw, 0.85rem); margin-top: 1px; }
   .card-corner.bottom { align-self: flex-end; transform: rotate(180deg); }
   .card-center {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    pointer-events: none;
-    z-index: 1;
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    pointer-events: none; z-index: 1;
   }
-  .card-center .big-suit { font-size: 2.3rem; line-height: 1; }
+  .card-center .big-suit { font-size: clamp(1.25rem, 4.8vw, 2.3rem); line-height: 1; }
   .card-center.face { font-family: 'Cinzel', serif; }
-  .card-center.face .crown {
-    font-size: 0.95rem;
-    color: var(--gold-bright);
-    margin-bottom: -1px;
-    text-shadow: 0 0 10px rgba(245, 203, 92, 0.65);
-  }
-  .card-center.face .big-suit { font-size: 1.9rem; }
+  .card-center.face .crown { font-size: clamp(0.62rem, 2vw, 0.95rem); color: var(--gold-bright); }
+  .card-center.face .big-suit { font-size: clamp(1.05rem, 4vw, 1.9rem); }
 
-  /* Player Hand Fan Layout */
+  /* Player Hand Responsive Fan */
   .player-hand {
     display: flex;
     justify-content: center;
     align-items: flex-end;
-    min-height: 142px;
-    padding: 0 28px;
-    perspective: 1000px;
+    width: 100%;
+    padding: 8px 12px 0;
+    min-height: calc(var(--card-h) + 18px);
   }
-  .player-hand .card { margin: 0 -14px; transform-origin: bottom center; }
+  .player-hand .card {
+    margin: 0 clamp(-24px, -3.2vw, -12px);
+    transform-origin: bottom center;
+  }
   .player-hand .card.playable { cursor: pointer; }
-  .player-hand .card.playable:hover {
-    transform: translateY(-32px) scale(1.12) rotate(0deg) !important;
+  .player-hand .card.playable:hover,
+  .player-hand .card.playable:active {
+    transform: translateY(-22px) scale(1.08) rotate(0deg) !important;
     z-index: 60 !important;
     border-color: var(--gold-bright);
-    box-shadow: 0 24px 40px rgba(0,0,0,0.85), 0 0 24px rgba(245, 203, 92, 0.55);
+    box-shadow: 0 20px 32px rgba(0,0,0,0.85), 0 0 20px rgba(245, 203, 92, 0.55);
   }
   .player-hand .card.dimmed { filter: brightness(0.45) saturate(0.5); cursor: not-allowed; }
 
   /* ===== Glossy Modal Panel ===== */
   .panel {
     position: absolute;
-    top: 46%;
-    left: 50%;
+    top: 46%; left: 50%;
     transform: translate(-50%, -50%);
-    background: linear-gradient(155deg, rgba(20, 26, 32, 0.96), rgba(8, 11, 14, 0.98));
+    background: linear-gradient(155deg, rgba(20, 26, 32, 0.97), rgba(8, 11, 14, 0.98));
     backdrop-filter: blur(20px);
     border: 1.5px solid var(--gold);
-    border-radius: 22px;
-    padding: 26px 32px;
-    min-width: 350px;
-    max-width: 470px;
+    border-radius: 20px;
+    padding: clamp(16px, 4vw, 26px) clamp(18px, 5vw, 32px);
+    width: min(92%, 440px);
     text-align: center;
     z-index: 80;
-    box-shadow:
-      0 30px 70px rgba(0,0,0,0.9),
-      0 0 36px rgba(245, 203, 92, 0.22),
-      inset 0 1px 0 rgba(255,255,255,0.22);
-    animation: popIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    box-shadow: 0 30px 70px rgba(0,0,0,0.9), 0 0 36px rgba(245, 203, 92, 0.22);
+    animation: popIn 0.28s cubic-bezier(0.16, 1, 0.3, 1);
   }
   @keyframes popIn {
     from { opacity: 0; transform: translate(-50%, -44%) scale(0.92); }
@@ -474,64 +429,60 @@
   .panel h3 {
     font-family: 'Cinzel', serif;
     color: var(--gold-bright);
-    font-size: 1.35rem;
-    margin-bottom: 8px;
-    letter-spacing: 1px;
+    font-size: clamp(1.05rem, 3.5vw, 1.35rem);
+    margin-bottom: 6px;
   }
-  .panel p { color: #cbd5e1; font-size: 0.92rem; margin-bottom: 16px; line-height: 1.5; }
-  .btn-row { display: flex; flex-wrap: wrap; gap: 9px; justify-content: center; }
+  .panel p { color: #cbd5e1; font-size: clamp(0.78rem, 2.5vw, 0.92rem); margin-bottom: 14px; line-height: 1.45; }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
   .btn {
-    padding: 10px 18px;
-    border-radius: 12px;
+    padding: clamp(7px, 2vw, 10px) clamp(12px, 3vw, 18px);
+    border-radius: 10px;
     border: 1px solid rgba(255,255,255,0.2);
     background: linear-gradient(145deg, rgba(255,255,255,0.1), rgba(255,255,255,0.03));
     color: #fff;
     font-weight: 700;
-    font-size: 0.92rem;
+    font-size: clamp(0.78rem, 2.5vw, 0.92rem);
     cursor: pointer;
-    box-shadow: inset 0 1px 0 rgba(255,255,255,0.16);
     transition: all 0.2s;
   }
-  .btn:hover {
-    background: linear-gradient(135deg, var(--gold-bright), var(--gold));
-    color: #05070a;
-    border-color: var(--gold);
-    transform: translateY(-2px);
-    box-shadow: 0 8px 18px rgba(245, 203, 92, 0.4);
-  }
-  .btn-gold {
-    background: linear-gradient(135deg, var(--gold-bright), var(--gold));
-    color: #05070a;
-    border-color: var(--gold);
-    padding: 11px 26px;
-  }
-  .btn-suit {
-    min-width: 124px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    font-size: 1rem;
-  }
+  .btn:hover { background: linear-gradient(135deg, var(--gold-bright), var(--gold)); color: #05070a; border-color: var(--gold); }
+  .btn-gold { background: linear-gradient(135deg, var(--gold-bright), var(--gold)); color: #05070a; border-color: var(--gold); padding: 10px 22px; }
+  .btn-suit { min-width: clamp(96px, 32%, 124px); display: flex; align-items: center; justify-content: center; gap: 6px; }
 
   /* ===== Developer Credit Badge ===== */
   .dev-credit {
     position: fixed;
-    right: 18px;
-    bottom: 12px;
+    right: 12px;
+    bottom: 6px;
     z-index: 100;
-    font-size: 0.72rem;
-    letter-spacing: 0.6px;
-    color: rgba(248, 250, 252, 0.78);
-    background: linear-gradient(145deg, rgba(20, 26, 32, 0.85), rgba(8, 11, 14, 0.9));
-    backdrop-filter: blur(10px);
+    font-size: clamp(0.58rem, 1.8vw, 0.72rem);
+    letter-spacing: 0.4px;
+    color: rgba(248, 250, 252, 0.8);
+    background: linear-gradient(145deg, rgba(20, 26, 32, 0.88), rgba(8, 11, 14, 0.92));
     border: 1px solid rgba(245, 203, 92, 0.35);
-    padding: 5px 12px;
+    padding: 3px 10px;
     border-radius: 999px;
-    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.6);
     pointer-events: none;
   }
   .dev-credit span { color: var(--gold-bright); font-weight: 700; }
+
+  /* ===== Mobile Specific Fine-Tuning ===== */
+  @media (max-width: 700px) {
+    header { padding: 6px 10px; justify-content: center; gap: 6px; }
+    .brand { width: 100%; text-align: center; font-size: 0.95rem; }
+    .scores { gap: 6px; }
+    .stage { padding: 6px 6px 26px; }
+    .seat-top { top: 38px; }
+    .seat-left .avatar-card, .seat-right .avatar-card {
+      flex-direction: column;
+      padding: 6px 8px;
+      border-radius: 14px;
+      gap: 3px;
+      text-align: center;
+    }
+    .seat-left .avatar-name, .seat-right .avatar-name { justify-content: center; }
+    .player-hand .card { margin: 0 -22px; }
+  }
 </style>
 </head>
 <body>
@@ -540,16 +491,16 @@
   <div class="brand">♠ ITALIAN CARD GAME</div>
   <div class="hud-center">
     <select id="modeSelect" class="mode-select" title="Select Difficulty">
-      <option value="easy">Mode: Easy (Lv.1)</option>
-      <option value="moderate" selected>Mode: Moderate (Lv.2)</option>
-      <option value="hard">Mode: Hard (Lv.3)</option>
-      <option value="difficult">Mode: Difficult (Lv.4)</option>
+      <option value="easy">Easy (Lv.1)</option>
+      <option value="moderate" selected>Moderate (Lv.2)</option>
+      <option value="hard">Hard (Lv.3)</option>
+      <option value="difficult">Difficult (Lv.4)</option>
     </select>
-    <div class="hud-pill" id="trumpBadge">Power Card: —</div>
+    <div class="hud-pill" id="trumpBadge">Power: —</div>
   </div>
   <div class="scores">
-    <div class="score-box team-a">Team A: <strong id="scoreA">0</strong> / 50</div>
-    <div class="score-box team-b">Team B: <strong id="scoreB">0</strong> / 50</div>
+    <div class="score-box team-a">A: <strong id="scoreA">0</strong>/50</div>
+    <div class="score-box team-b">B: <strong id="scoreB">0</strong>/50</div>
     <button class="icon-btn" id="soundToggle" title="Toggle Sound">🔊</button>
   </div>
 </header>
@@ -578,7 +529,7 @@
         <div class="avatar-card team-b" id="badge-1">
           <div class="avatar-circle">O1</div>
           <div class="avatar-meta">
-            <span class="avatar-name">Opponent 1 <span class="bid-chip" id="bid-1" style="display:none"></span></span>
+            <span class="avatar-name">Opp 1 <span class="bid-chip" id="bid-1" style="display:none"></span></span>
             <span class="avatar-sub" id="info-1">Tricks: 0</span>
           </div>
         </div>
@@ -590,7 +541,7 @@
         <div class="avatar-card team-b" id="badge-3">
           <div class="avatar-circle">O2</div>
           <div class="avatar-meta">
-            <span class="avatar-name">Opponent 2 <span class="bid-chip" id="bid-3" style="display:none"></span></span>
+            <span class="avatar-name">Opp 2 <span class="bid-chip" id="bid-3" style="display:none"></span></span>
             <span class="avatar-sub" id="info-3">Tricks: 0</span>
           </div>
         </div>
@@ -688,16 +639,12 @@ const SUITS = [
 const RANKS = ['2','3','4','5','6','7','8','9','10','J','Q','K','A'];
 const NAMES = ['You', 'Opponent 1', 'Partner', 'Opponent 2'];
 
-// 100% Unbiased Cryptographic Random Integer [0, max)
 function fairRandomInt(max) {
   if (window.crypto && window.crypto.getRandomValues) {
     const arr = new Uint32Array(1);
     const limit = Math.floor(0x100000000 / max) * max;
     let r;
-    do {
-      window.crypto.getRandomValues(arr);
-      r = arr[0];
-    } while (r >= limit);
+    do { window.crypto.getRandomValues(arr); r = arr[0]; } while (r >= limit);
     return r % max;
   }
   return Math.floor(Math.random() * max);
@@ -719,12 +666,12 @@ let state = {
   trump: null,
   currentTrick: [],
   leadSuit: null,
-  playedCards: [] // tracked for Difficult AI memory
+  playedCards: []
 };
 
 document.getElementById('modeSelect').onchange = function() {
   state.difficulty = this.value;
-  setToast(`Difficulty set to ${MODE_LABELS[state.difficulty]}`);
+  setToast(`Difficulty: ${MODE_LABELS[state.difficulty]}`);
 };
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -782,9 +729,9 @@ function updateUI() {
   const trumpEl = document.getElementById('trumpBadge');
   if (state.trump) {
     const s = suitObj(state.trump);
-    trumpEl.innerHTML = `Power: <span style="color:${s.color==='red'?'#ff4757':'#f8fafc'};font-size:1.05rem;">${s.symbol} ${s.name}</span> &nbsp;•&nbsp; Bid ${state.highestBid}`;
+    trumpEl.innerHTML = `<span style="color:${s.color==='red'?'#ff4757':'#f8fafc'};font-size:1rem;">${s.symbol} ${s.name}</span> • Bid ${state.highestBid}`;
   } else {
-    trumpEl.textContent = 'Power Card: —';
+    trumpEl.textContent = 'Power: —';
   }
 
   for (let i = 0; i < 4; i++) {
@@ -794,13 +741,14 @@ function updateUI() {
     const bidChip = document.getElementById(`bid-${i}`);
     if (state.highestBidder === i && state.highestBid > 0) {
       bidChip.style.display = 'inline-block';
-      bidChip.textContent = `BID ${state.highestBid}`;
+      bidChip.textContent = `B:${state.highestBid}`;
     } else {
       bidChip.style.display = 'none';
     }
     if (i !== 0) {
       const mini = document.getElementById(`ai-hand-${i}`);
-      mini.innerHTML = '<div class="mini-back"></div>'.repeat(Math.min(state.hands[i].length, 8));
+      const limit = window.innerWidth <= 700 ? 5 : 8;
+      mini.innerHTML = '<div class="mini-back"></div>'.repeat(Math.min(state.hands[i].length, limit));
     }
   }
 
@@ -813,13 +761,16 @@ function updateUI() {
 
   const canFollow = state.leadSuit && state.hands[0].some(c => c.suit === state.leadSuit);
   const total = state.hands[0].length;
+  const isMobile = window.innerWidth <= 700;
+  const angleStep = isMobile ? 1.6 : 2.5;
+  const liftStep = isMobile ? 1.2 : 2.2;
 
   state.hands[0].forEach((card, idx) => {
     const isMyTurn = state.phase === 'play' && state.turn === 0;
     const isValid = isMyTurn && (!canFollow || card.suit === state.leadSuit);
     const mid = (total - 1) / 2;
-    const angle = (idx - mid) * 2.5;
-    const lift = Math.abs(idx - mid) * 2.2;
+    const angle = (idx - mid) * angleStep;
+    const lift = Math.abs(idx - mid) * liftStep;
     const style = `transform: rotate(${angle}deg) translateY(${lift}px); z-index:${idx+1};`;
     const cls = isValid ? 'playable' : (isMyTurn ? 'dimmed' : '');
 
@@ -830,6 +781,8 @@ function updateUI() {
     handEl.appendChild(cardEl);
   });
 }
+
+window.addEventListener('resize', updateUI);
 
 function renderTrickCard(player, card) {
   const slot = document.getElementById(`trick-${player}`);
@@ -854,7 +807,6 @@ function showPanel(html) {
 }
 const hidePanel = () => document.getElementById('panel').style.display = 'none';
 
-// Pure Neutral Fisher-Yates Shuffle (Zero Bias, Zero Scripting)
 function createFairDeck() {
   const d = [];
   for (const s of SUITS) for (const r of RANKS) d.push({ suit: s.id, rank: r });
@@ -881,7 +833,7 @@ async function startRound() {
   state.playedCards = [];
   state.phase = 'deal5';
 
-  setToast(`Fair Shuffle Complete • ${MODE_LABELS[state.difficulty]}`);
+  setToast(`Fair Shuffle • ${MODE_LABELS[state.difficulty]}`);
   for (let r = 0; r < 5; r++) {
     for (let p = 0; p < 4; p++) state.hands[(state.dealerFirst + p) % 4].push(state.deck.pop());
     playSound('card');
@@ -891,14 +843,13 @@ async function startRound() {
 
   state.turn = state.dealerFirst;
   state.phase = 'bid';
-  setToast(`Bidding starts with ${NAMES[state.turn]}`);
+  setToast(`Bidding starts: ${NAMES[state.turn]}`);
   nextBidStep();
 }
 
 function aiEvaluateBid(hand) {
   const counts = { hearts: 0, spades: 0, chira: 0, daiz: 0 };
-  let high = 0;
-  let aces = 0;
+  let high = 0, aces = 0;
   hand.forEach(c => {
     counts[c.suit]++;
     if (rankVal(c.rank) >= rankVal('Q')) high++;
@@ -906,7 +857,6 @@ function aiEvaluateBid(hand) {
   });
   const best = Math.max(...Object.values(counts));
   const score = best + high + (state.difficulty === 'difficult' ? aces * 0.6 : 0);
-
   if (state.difficulty === 'easy') return score >= 5.5 ? 7 : 0;
   if (score >= 7.2) return 9;
   if (score >= 5.8) return 8;
@@ -923,12 +873,10 @@ async function nextBidStep() {
     if (state.highestBidder === 0) {
       showTrumpModal();
     } else {
-      setToast(`${NAMES[state.highestBidder]} is selecting Power Card...`);
+      setToast(`${NAMES[state.highestBidder]} choosing Power Card...`);
       await sleep(750);
       const counts = { hearts: 0, spades: 0, chira: 0, daiz: 0 };
-      state.hands[state.highestBidder].forEach(c => {
-        counts[c.suit] += 1 + (rankVal(c.rank) / 20);
-      });
+      state.hands[state.highestBidder].forEach(c => counts[c.suit] += 1 + (rankVal(c.rank) / 20));
       state.trump = Object.keys(counts).sort((a,b)=>counts[b]-counts[a])[0];
       finishDealingAndStart();
     }
@@ -947,7 +895,7 @@ async function nextBidStep() {
       <div class="btn-row">${btns}</div>
     `);
   } else {
-    setToast(`${NAMES[state.turn]} is bidding...`);
+    setToast(`${NAMES[state.turn]} bidding...`);
     await sleep(700);
     let bid = aiEvaluateBid(state.hands[state.turn]);
     if (isForced) bid = 7;
@@ -975,12 +923,12 @@ window.submitBid = async function(player, bid) {
 function showTrumpModal() {
   const btns = SUITS.map(s => `
     <button class="btn btn-suit" onclick="chooseTrump('${s.id}')" style="color:${s.color==='red'?'#ff4757':'#f8fafc'}">
-      <span style="font-size:1.35rem">${s.symbol}</span> ${s.name}
+      <span style="font-size:1.25rem">${s.symbol}</span> ${s.name}
     </button>
   `).join('');
   showPanel(`
     <h3>Choose Power Card</h3>
-    <p>You won the bid with <strong>${state.highestBid}</strong>. Select the Trump suit:</p>
+    <p>You won the bid with <strong>${state.highestBid}</strong>. Select Trump suit:</p>
     <div class="btn-row">${btns}</div>
   `);
 }
@@ -994,7 +942,7 @@ window.chooseTrump = function(id) {
 
 async function finishDealingAndStart() {
   const s = suitObj(state.trump);
-  setToast(`Power Card: ${s.name} ${s.symbol} — Dealing 4 + 4 cards...`);
+  setToast(`Power: ${s.name} ${s.symbol} • Dealing 4 + 4...`);
   updateUI();
   await sleep(600);
 
@@ -1009,7 +957,7 @@ async function finishDealingAndStart() {
 
   state.phase = 'play';
   state.turn = (state.highestBidder + 1) % 4;
-  setToast(`${NAMES[state.turn]} leads the first trick!`);
+  setToast(`${NAMES[state.turn]} leads!`);
   updateUI();
   if (state.turn !== 0) aiPlayTurn();
 }
@@ -1033,48 +981,37 @@ function playCard(player, idx) {
   }
 }
 
-// ===== Smart Multi-Level AI (Easy / Moderate / Hard / Difficult) =====
 function chooseAICardIndex(player) {
   const hand = state.hands[player];
   let valid = [];
   if (state.leadSuit) hand.forEach((c, i) => { if (c.suit === state.leadSuit) valid.push(i); });
   if (valid.length === 0) valid = hand.map((_, i) => i);
-
   if (valid.length === 1) return valid[0];
 
-  // Mode 1: Easy (mostly casual / random valid moves)
   if (state.difficulty === 'easy') {
     if (fairRandomInt(100) < 60) return valid[fairRandomInt(valid.length)];
     valid.sort((a, b) => rankVal(hand[a].rank) - rankVal(hand[b].rank));
     return valid[0];
   }
 
-  // Sort valid cards low-to-high
   const sortedLow = [...valid].sort((a, b) => rankVal(hand[a].rank) - rankVal(hand[b].rank));
 
-  // Leading a trick
   if (state.currentTrick.length === 0) {
-    if (state.difficulty === 'moderate') {
-      return sortedLow[sortedLow.length - 1];
-    }
-    // Hard / Difficult: lead non-trump Aces/highest, else shortest safe low card
+    if (state.difficulty === 'moderate') return sortedLow[sortedLow.length - 1];
     const nonTrump = sortedLow.filter(i => hand[i].suit !== state.trump);
     const pool = nonTrump.length ? nonTrump : sortedLow;
     if (state.difficulty === 'difficult') {
-      // If we hold the highest unplayed card in a suit, lead it
       const guaranteed = pool.find(i => {
         const c = hand[i];
-        const higherPlayedOrHeld = RANKS.slice(rankVal(c.rank) + 1).every(r =>
+        return RANKS.slice(rankVal(c.rank) + 1).every(r =>
           state.playedCards.some(p => p.suit === c.suit && p.rank === r)
         );
-        return higherPlayedOrHeld;
       });
       if (guaranteed !== undefined) return guaranteed;
     }
     return pool[pool.length - 1];
   }
 
-  // Following a trick
   const curWin = getCurrentWinnerPlay();
   const partnerIsWinning = teamOf(curWin.player) === teamOf(player);
   const winningOptions = valid.filter(i => cardBeats(hand[i], curWin.card));
@@ -1085,29 +1022,22 @@ function chooseAICardIndex(player) {
     return sortedLow[0];
   }
 
-  // Hard & Difficult: Smart team play (don't waste big cards when partner wins; win with cheapest card)
   if (partnerIsWinning) {
-    // Discard lowest non-trump card
     const nonTrump = sortedLow.filter(i => hand[i].suit !== state.trump);
     return nonTrump.length ? nonTrump[0] : sortedLow[0];
   }
-
   if (winningOptions.length > 0) {
-    // Prefer winning with non-trump lowest beating card first
     const nonTrumpWin = winningOptions.filter(i => hand[i].suit !== state.trump);
     return nonTrumpWin.length ? nonTrumpWin[0] : winningOptions[0];
   }
-
-  // Can't win: dump lowest non-trump card
   const nonTrump = sortedLow.filter(i => hand[i].suit !== state.trump);
   return nonTrump.length ? nonTrump[0] : sortedLow[0];
 }
 
 async function aiPlayTurn() {
-  setToast(`${NAMES[state.turn]} is thinking...`);
+  setToast(`${NAMES[state.turn]} thinking...`);
   await sleep(560);
-  const pick = chooseAICardIndex(state.turn);
-  playCard(state.turn, pick);
+  playCard(state.turn, chooseAICardIndex(state.turn));
 }
 
 async function resolveTrick() {
@@ -1117,10 +1047,10 @@ async function resolveTrick() {
   setToast(`${NAMES[winner]} wins the trick!`);
 
   const targets = {
-    0: 'translate(-50%, 195px) scale(0.35)',
-    1: 'translate(-250px, -50%) scale(0.35)',
-    2: 'translate(-50%, -195px) scale(0.35)',
-    3: 'translate(250px, -50%) scale(0.35)'
+    0: 'translate(-50%, 160px) scale(0.35)',
+    1: 'translate(-200px, -50%) scale(0.35)',
+    2: 'translate(-50%, -160px) scale(0.35)',
+    3: 'translate(200px, -50%) scale(0.35)'
   };
   for (let i = 0; i < 4; i++) {
     const slot = document.getElementById(`trick-${i}`);
@@ -1139,7 +1069,7 @@ async function resolveTrick() {
 
   if (state.hands[0].length === 0) setTimeout(endRound, 380);
   else if (state.turn !== 0) setTimeout(aiPlayTurn, 380);
-  else setToast('You won the trick! Lead next card.');
+  else setToast('You won! Lead next card.');
 }
 
 window.startNextMatch = function(nextMode) {
